@@ -1,4 +1,9 @@
 // Alignment Pro 2 — free-brief version behaviours. Only dependency: the vendored Lenis.
+// Wrapped in an IIFE on purpose: the vendored lenis.min.js declares minified globals
+// (one of them is literally named `T`), and a top-level `const T` here collided with it —
+// a parse-time SyntaxError that killed this entire script and froze the intro on screen.
+// Inside the IIFE, none of these names can ever collide with a vendor global again.
+(() => {
 const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -22,7 +27,7 @@ try {
 } catch { /* private mode: the page still works */ }
 
 /* ---------- open / closed, on the shop's own wall clock ---------- */
-const T = {
+const STR = {
   en: {
     openUntil: (t) => `Open now · until ${t}`,
     closedOpens: (d, t) => `Closed · opens ${d} ${t}`,
@@ -62,15 +67,15 @@ function statusFor(data) {
   const closedToday = data.closedDates.includes(now.md);
   const today = ruleFor(now.wd);
   if (today && !closedToday && now.min >= toMin(today.open) && now.min < toMin(today.close)) {
-    return { open: true, text: T.openUntil(fmt(today.close)) };
+    return { open: true, text: STR.openUntil(fmt(today.close)) };
   }
   for (let off = 0; off < 8; off++) {
     const wd = (now.wd + off) % 7;
     const h = ruleFor(wd);
     if (!h) continue;
     if (off === 0 && (closedToday || now.min >= toMin(h.open))) continue;
-    const day = off === 0 ? T.today : off === 1 ? T.tomorrow : T.days[wd];
-    return { open: false, text: T.closedOpens(day, fmt(h.open)) };
+    const day = off === 0 ? STR.today : off === 1 ? STR.tomorrow : STR.days[wd];
+    return { open: false, text: STR.closedOpens(day, fmt(h.open)) };
   }
   return { open: false, text: '' };
 }
@@ -162,3 +167,4 @@ if (amount && !reduce.matches && 'IntersectionObserver' in window) {
   );
   io.observe(amount);
 }
+})();

@@ -77,9 +77,13 @@ a { color: inherit; }
 
 /* ---------- intro: the real emblem, lit like a sign ---------- */
 .intro { position: fixed; inset: 0; z-index: 80; background: #060607; display: grid; place-items: center;
-  transition: transform 600ms var(--ease-io); }
-.intro.done { transform: translateY(-101%); }
+  transition: transform 600ms var(--ease-io);
+  /* Fail-safe that needs NO JavaScript at all: if every script on the page dies,
+     this animation still lifts the curtain ~3.6s after load and releases the page. */
+  animation: introFailsafe 500ms ease 3.6s forwards; }
+.intro.done { transform: translateY(-101%); pointer-events: none; }
 .intro.gone { display: none; }
+@keyframes introFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .intro__inner { display: grid; justify-items: center; gap: 26px; padding: 24px; }
 .intro__logo { width: min(430px, 74vw); height: auto; animation: introLogo 800ms var(--ease-out) both; }
 .intro__rule { width: min(430px, 74vw); height: 3px; background: var(--red); box-shadow: 0 9px 0 var(--red);
