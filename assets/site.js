@@ -1,0 +1,164 @@
+// Alignment Pro 2 — free-brief version behaviours. Only dependency: the vendored Lenis.
+const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- language: a stored choice wins; a first Spanish browser lands in Spanish ---------- */
+try {
+  const choice = localStorage.getItem('ap2-lang');
+  const guard = sessionStorage.getItem('ap2-langredir');
+  document.querySelector('.lang')?.addEventListener('click', () => {
+    localStorage.setItem('ap2-lang', lang === 'es' ? 'en' : 'es');
+  });
+  if (!guard) {
+    const wantsEs = choice === 'es' || (!choice && (navigator.language || '').toLowerCase().startsWith('es'));
+    if (lang === 'en' && wantsEs) {
+      sessionStorage.setItem('ap2-langredir', '1');
+      location.replace('es/');
+    } else if (lang === 'es' && choice === 'en') {
+      sessionStorage.setItem('ap2-langredir', '1');
+      location.replace('../');
+    }
+  }
+} catch { /* private mode: the page still works */ }
+
+/* ---------- open / closed, on the shop's own wall clock ---------- */
+const T = {
+  en: {
+    openUntil: (t) => `Open now · until ${t}`,
+    closedOpens: (d, t) => `Closed · opens ${d} ${t}`,
+    today: 'today',
+    tomorrow: 'tomorrow',
+    days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  },
+  es: {
+    openUntil: (t) => `Abierto ahora · hasta las ${t}`,
+    closedOpens: (d, t) => `Cerrado · abre ${d} a las ${t}`,
+    today: 'hoy',
+    tomorrow: 'mañana',
+    days: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  },
+}[lang];
+
+const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fmt = (s) => {
+  let [h, m] = s.split(':').map(Number);
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return lang === 'es' ? `${h}:${String(m).padStart(2, '0')} ${ap}` : `${h}:${String(m).padStart(2, '0')} ${ap}`;
+};
+
+function shopNow(tz) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const get = (k) => parts.find((x) => x.type === k)?.value;
+  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+  return { wd, min: Number(get('hour')) * 60 + Number(get('minute')), md: `${get('month')}-${get('day')}` };
+}
+
+function statusFor(data) {
+  const now = shopNow(data.timeZone);
+  const ruleFor = (wd) => data.hours.find((h) => h.days.includes(wd));
+  const closedToday = data.closedDates.includes(now.md);
+  const today = ruleFor(now.wd);
+  if (today && !closedToday && now.min >= toMin(today.open) && now.min < toMin(today.close)) {
+    return { open: true, text: T.openUntil(fmt(today.close)) };
+  }
+  for (let off = 0; off < 8; off++) {
+    const wd = (now.wd + off) % 7;
+    const h = ruleFor(wd);
+    if (!h) continue;
+    if (off === 0 && (closedToday || now.min >= toMin(h.open))) continue;
+    const day = off === 0 ? T.today : off === 1 ? T.tomorrow : T.days[wd];
+    return { open: false, text: T.closedOpens(day, fmt(h.open)) };
+  }
+  return { open: false, text: '' };
+}
+
+document.querySelectorAll('[data-open-now]').forEach((el) => {
+  try {
+    const s = statusFor(JSON.parse(el.dataset.openNow));
+    el.classList.toggle('is-open', s.open);
+    el.querySelector('.status__text').textContent = s.text;
+  } catch { /* status is decoration; the hours are printed beside it */ }
+});
+
+/* ---------- smooth scroll (Lenis, vendored; touch stays native) ---------- */
+let lenis = null;
+if (!reduce.matches && typeof window.Lenis === 'function') {
+  lenis = new Lenis({ lerp: 0.1 });
+  const rafLoop = (time) => { lenis.raf(time); requestAnimationFrame(rafLoop); };
+  requestAnimationFrame(rafLoop);
+}
+document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(target, { offset: -64 });
+    else target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+});
+
+/* ---------- intro: the real emblem, once per session, always skippable ---------- */
+const intro = document.querySelector('[data-intro]');
+if (intro) {
+  let seen = false;
+  try { seen = sessionStorage.getItem('ap2-intro-libre') === '1'; } catch { /* ignore */ }
+  if (reduce.matches || seen) {
+    intro.classList.add('gone');
+  } else {
+    try { sessionStorage.setItem('ap2-intro-libre', '1'); } catch { /* ignore */ }
+    if (lenis) lenis.stop();
+    document.body.style.overflow = 'hidden';
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      intro.classList.add('done');
+      document.body.style.overflow = '';
+      if (lenis) lenis.start();
+      setTimeout(() => intro.classList.add('gone'), 680);
+    };
+    const skip = () => finish();
+    setTimeout(finish, 1350);
+    setTimeout(() => intro.classList.add('gone'), 2600); // failsafe, whatever happens
+    ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) =>
+      window.addEventListener(ev, skip, { once: true, passive: true }),
+    );
+  }
+}
+
+/* ---------- reveals: transform/opacity only, strong ease-out, small stagger ---------- */
+const rvEls = document.querySelectorAll('.rv');
+if (!reduce.matches && 'IntersectionObserver' in window && rvEls.length) {
+  document.documentElement.classList.add('rv');
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+    { threshold: 0.15, rootMargin: '0px 0px -6% 0px' },
+  );
+  rvEls.forEach((el) => io.observe(el));
+}
+
+/* ---------- the $100 counts up when its work order arrives ---------- */
+const amount = document.querySelector('[data-countup]');
+if (amount && !reduce.matches && 'IntersectionObserver' in window) {
+  const target = Number(amount.dataset.countup);
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const dur = 950;
+      const tick = (now) => {
+        const k = Math.min((now - t0) / dur, 1);
+        const eased = 1 - Math.pow(1 - k, 4);
+        amount.textContent = String(Math.round(target * eased));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },
+    { threshold: 0.5 },
+  );
+  io.observe(amount);
+}
