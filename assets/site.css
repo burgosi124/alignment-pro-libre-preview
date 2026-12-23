@@ -133,6 +133,20 @@ a { color: inherit; }
 .stars { display: inline-flex; gap: 2px; color: var(--red); }
 .stars svg { width: 15px; height: 15px; fill: currentColor; }
 
+/* ---------- hero, ES: la misma pantalla en español ----------
+   The Spanish headline wraps to a fourth line ("¿TU CARRO / ESTÁ jalando / PARA UN /
+   LADO?") where English needs three, and that extra ~100px line pushed the whole hero
+   past 100svh — the info strip fell below the fold and, because the photo box is the
+   hero box, cover cropped the car differently than in English. So ES gets a slightly
+   smaller, tighter headline and slimmer hero spacing: same copy, same design, and the
+   hero lands on exactly one screen again. The photo box is also pinned to the viewport
+   height, so at any given viewport the car frames identically in both languages —
+   the full-windshield framing Spanish already had. English is not touched. */
+html[lang="es"] .hero__h1 { font-size: clamp(2.55rem, 7.5vw, 5.4rem); line-height: 0.94; margin: 12px 0 16px; }
+html[lang="es"] .hero__inner { padding-block: clamp(20px, 3.6vw, 38px); }
+html[lang="es"] .hero__ctas { margin-top: 22px; }
+html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
+
 /* ---------- signs ---------- */
 .signs { padding: clamp(84px, 11vw, 140px) 0; }
 .signs__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
