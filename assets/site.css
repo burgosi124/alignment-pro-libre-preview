@@ -96,14 +96,14 @@ a { color: inherit; }
   display: flex; align-items: center; gap: 28px; padding-inline: clamp(16px, 4vw, 44px);
   background: rgba(11, 11, 12, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line); }
-.head__brand img { width: 118px; height: auto; }
+.head__brand img { width: 100px; height: auto; }
 .head__nav { display: flex; gap: 26px; margin-inline: auto; }
 .head__nav a { text-decoration: none; font-size: 13.5px; font-weight: 750; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--mut); transition: color 160ms ease; }
+  text-transform: uppercase; color: var(--mut); transition: color 160ms ease; white-space: nowrap; }
 .head__nav a:hover { color: var(--ink); }
 .head__right { display: flex; align-items: center; gap: 18px; margin-inline-start: auto; }
 .head__nav + .head__right { margin-inline-start: 0; }
-.head__call { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 15.5px; }
+.head__call { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
 .head__call svg { width: 16px; height: 16px; fill: var(--red); }
 .lang { font-weight: 800; font-size: 13.5px; letter-spacing: 0.08em; text-decoration: none;
   border: 1px solid var(--line); padding: 7px 11px; border-radius: 2px; }
@@ -128,7 +128,7 @@ a { color: inherit; }
 .hero__ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
 .hero__foot { position: relative; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap;
   border-top: 1px solid var(--line); padding: 15px clamp(20px, 5vw, 56px);
-  font-size: 12.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); }
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); }
 .hero__rating { display: inline-flex; align-items: center; gap: 9px; }
 .stars { display: inline-flex; gap: 2px; color: var(--red); }
 .stars svg { width: 15px; height: 15px; fill: currentColor; }
@@ -219,7 +219,7 @@ a { color: inherit; }
 .foot__col a { text-decoration: none; font-weight: 650; }
 .foot__col a:hover { color: var(--red); }
 .foot__col span { color: var(--mut); }
-.foot__giant { font-size: clamp(2.6rem, 11.2vw, 10.6rem); font-weight: 900; font-stretch: 125%;
+.foot__giant { font-size: clamp(1.5rem, 7.7vw, 12rem); font-weight: 900; font-stretch: 125%;
   letter-spacing: 0.005em; line-height: 0.95; text-align: center; white-space: nowrap; color: #1d1d20;
   user-select: none; padding: 6px 8px 0; }
 .foot__base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
@@ -237,7 +237,9 @@ a { color: inherit; }
   .bar svg { width: 18px; height: 18px; fill: currentColor; }
   .bar__call { background: var(--bone); color: var(--bone-ink); }
   .bar__wa { background: var(--red-d); color: #fff; }
-  body { padding-bottom: 54px; }
+  body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  /* the hero foot sits at the very bottom of the first screen: lift it clear of the fixed bar */
+  .hero { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- reveal (armed by JS only, so no-JS still reads everything) ---------- */
@@ -246,8 +248,32 @@ html.rv .rv { opacity: 0; transform: translateY(22px);
 html.rv .rv.in { opacity: 1; transform: none; }
 
 /* ---------- responsive ---------- */
-@media (max-width: 1020px) {
+/* mid widths: the full header (nav + status + phone) only fits on one line if the gaps
+   breathe less; below that the nav steps aside instead of wrapping its labels */
+@media (max-width: 1300px) {
+  .head { gap: 18px; }
+  .head__nav { gap: 18px; }
+  .head__right { gap: 12px; }
+}
+@media (max-width: 1340px) {
+  html[lang="es"] .head__nav { display: none; }
+  /* with the nav hidden, the right group must anchor to the right edge again:
+     the base rule zeroes its auto margin because the visible nav used to push it there */
+  html[lang="es"] .head .head__right { margin-inline-start: auto; }
+}
+/* the open/closed status is the first thing to step aside when the bar gets crowded
+   (it steps aside on small screens already, and it still shows in the Visit section) */
+@media (max-width: 1400px) {
+  html[lang="es"] .head .status { display: none; }
+}
+@media (max-width: 1240px) {
+  .head .status { display: none; }
+}
+@media (max-width: 1100px) {
   .head__nav { display: none; }
+  .head .head__right { margin-inline-start: auto; }
+}
+@media (max-width: 1020px) {
   .svc__grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
@@ -260,7 +286,10 @@ html.rv .rv.in { opacity: 1; transform: none; }
 @media (max-width: 560px) {
   .svc__grid { grid-template-columns: 1fr; }
   .hero__foot span:last-child { display: none; }
-  .hero__ctas .btn { flex: 1; justify-content: center; }
+  /* side-by-side buttons wrap their labels mid-number at this width: stack every CTA
+     group full-width so icon and label sit on one centred line */
+  .hero__ctas, .price__ctas, .visit__ctas { flex-direction: column; align-items: stretch; }
+  .hero__ctas .btn, .price__ctas .btn, .visit__ctas .btn { justify-content: center; }
 }
 
 /* ---------- reduced motion: gentler, not zero ---------- */
