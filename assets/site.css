@@ -209,7 +209,11 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .svc:hover { transform: translateY(-4px); }
 .svc:hover::before { opacity: 1; }
 .svc:hover::after { transform: scaleX(1); }
-.svc__name { font-size: 1.35rem; font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em; }
+.svc__name { font-size: 1.35rem; font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em;
+  transition: transform 220ms var(--ease-out); }
+.svc:hover .svc__name { transform: translateX(6px); }
+.review blockquote { transition: transform 220ms var(--ease-out); }
+.review:hover blockquote { transform: translateX(6px); }
 .svc__body { color: var(--mut); font-size: 16px; flex: 1; transition: color 240ms ease; }
 .svc:hover .svc__body { color: #cfccc4; }
 .svc__price { color: var(--red); font-weight: 880; font-size: 1.25rem; font-stretch: 116%; }
@@ -353,5 +357,7 @@ html.rv .rv.in { opacity: 1; transform: none; }
   .svc::before { display: none; }
   .review, .review::after { transition: none; }
   .review:hover { transform: none; }
+  .svc__name, .review blockquote { transition: none; }
+  .svc:hover .svc__name, .review:hover blockquote { transform: none; }
   .review::before, .sign::before { display: none; }
 }
