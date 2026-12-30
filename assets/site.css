@@ -61,7 +61,10 @@ a { color: inherit; }
 /* ---------- buttons ---------- */
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 2px;
   font-weight: 780; font-size: 16.5px; text-decoration: none; letter-spacing: 0.01em;
-  transition: transform 120ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+  transition: transform 120ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 220ms ease; }
+/* while the magnetic lean (site.js) drives transform, CSS must not fight it frame by frame */
+html.mag .btn { transition: background-color 160ms ease, color 160ms ease, box-shadow 220ms ease; }
+html.mag .btn:active { filter: brightness(1.12); }
 .btn svg { width: 19px; height: 19px; fill: currentColor; flex: none; }
 .btn:active { transform: scale(0.98); }
 .btn--light { background: var(--bone); color: var(--bone-ink); }
@@ -69,10 +72,10 @@ a { color: inherit; }
 .btn--dark { background: var(--bone-ink); color: var(--bone); }
 .btn--ghost { border: 1px solid var(--line); color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  .btn--light:hover { background: #fff; }
-  .btn--red:hover { background: var(--red); }
-  .btn--dark:hover { background: #000; }
-  .btn--ghost:hover { border-color: var(--ink); }
+  .btn--light:hover { background: #fff; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+  .btn--red:hover { background: var(--red); box-shadow: 0 12px 28px rgba(179, 15, 22, 0.42); }
+  .btn--dark:hover { background: #000; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); }
+  .btn--ghost:hover { border-color: var(--ink); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4); }
 }
 
 /* ---------- intro: the real emblem, lit like a sign ---------- */
@@ -221,6 +224,20 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .svc__cta:hover svg { fill: #fff; transform: translate(2px, -2px) rotate(-10deg) scale(1.14); }
 .svc__cta:active { filter: brightness(1.18); }
 
+/* ---------- the same bay light on review cards and sign rows ---------- */
+.review { position: relative; overflow: hidden; transition: transform 320ms var(--ease-out); }
+.review::before, .sign::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(224, 26, 34, 0.14), rgba(244, 242, 237, 0.05) 45%, transparent 68%);
+  opacity: 0; transition: opacity 280ms ease; }
+.review::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--red);
+  transform: scaleX(0); transform-origin: left; transition: transform 400ms var(--ease-out); }
+.review > *, .sign > * { position: relative; z-index: 1; }
+.review:hover { transform: translateY(-4px); }
+.review:hover::before, .sign:hover::before { opacity: 1; }
+.review:hover::after { transform: scaleX(1); }
+.sign { position: relative; overflow: hidden; }
+
 /* ---------- reviews ---------- */
 .reviews { padding: 0 0 clamp(84px, 11vw, 140px); }
 .reviews__line { color: var(--mut); font-size: 18px; }
@@ -334,4 +351,7 @@ html.rv .rv.in { opacity: 1; transform: none; }
   .svc, .svc::after, .svc__cta, .svc__cta svg { transition: none; }
   .svc:hover { transform: none; }
   .svc::before { display: none; }
+  .review, .review::after { transition: none; }
+  .review:hover { transform: none; }
+  .review::before, .sign::before { display: none; }
 }

@@ -168,9 +168,9 @@ if (amount && !reduce.matches && 'IntersectionObserver' in window) {
   io.observe(amount);
 }
 
-/* ---------- services: the bay light follows the cursor; the buttons lean toward it ---------- */
+/* ---------- the bay light follows the cursor on every card; every button leans toward it ---------- */
 if (!reduce.matches && window.matchMedia('(pointer: fine)').matches) {
-  document.querySelectorAll('.svc').forEach((card) => {
+  document.querySelectorAll('.svc, .review, .sign').forEach((card) => {
     let raf = 0;
     card.addEventListener('pointermove', (e) => {
       if (raf) return;
@@ -182,7 +182,8 @@ if (!reduce.matches && window.matchMedia('(pointer: fine)').matches) {
       });
     });
   });
-  document.querySelectorAll('.svc__cta').forEach((btn) => {
+  document.documentElement.classList.add('mag');
+  document.querySelectorAll('.svc__cta, .btn, .head__call').forEach((btn) => {
     let tx = 0, ty = 0, cx = 0, cy = 0, anim = 0;
     const step = () => {
       cx += (tx - cx) * 0.22;
