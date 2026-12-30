@@ -167,4 +167,42 @@ if (amount && !reduce.matches && 'IntersectionObserver' in window) {
   );
   io.observe(amount);
 }
+
+/* ---------- services: the bay light follows the cursor; the buttons lean toward it ---------- */
+if (!reduce.matches && window.matchMedia('(pointer: fine)').matches) {
+  document.querySelectorAll('.svc').forEach((card) => {
+    let raf = 0;
+    card.addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+      });
+    });
+  });
+  document.querySelectorAll('.svc__cta').forEach((btn) => {
+    let tx = 0, ty = 0, cx = 0, cy = 0, anim = 0;
+    const step = () => {
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      btn.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
+      if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) {
+        anim = requestAnimationFrame(step);
+      } else {
+        anim = 0;
+        if (tx === 0 && ty === 0) btn.style.transform = '';
+      }
+    };
+    const kick = () => { if (!anim) anim = requestAnimationFrame(step); };
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 10;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 7;
+      kick();
+    });
+    btn.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+  });
+}
 })();

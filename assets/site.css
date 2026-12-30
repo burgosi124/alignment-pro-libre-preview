@@ -193,14 +193,33 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .services { padding: clamp(84px, 11vw, 140px) 0; }
 .svc__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
   border: 1px solid var(--line); margin-top: 40px; }
-.svc { background: var(--bg); padding: 28px 26px 30px; display: flex; flex-direction: column; gap: 10px; }
+.svc { background: var(--bg); padding: 28px 26px 30px; display: flex; flex-direction: column; gap: 10px;
+  position: relative; overflow: hidden; transition: transform 320ms var(--ease-out); }
+/* the bay light: a pool of light follows the cursor across the card (vars set in site.js) */
+.svc::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(224, 26, 34, 0.14), rgba(244, 242, 237, 0.05) 45%, transparent 68%);
+  opacity: 0; transition: opacity 280ms ease; }
+.svc::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--red);
+  transform: scaleX(0); transform-origin: left; transition: transform 400ms var(--ease-out); }
+.svc > * { position: relative; z-index: 1; }
+.svc:hover { transform: translateY(-4px); }
+.svc:hover::before { opacity: 1; }
+.svc:hover::after { transform: scaleX(1); }
 .svc__name { font-size: 1.35rem; font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em; }
-.svc__body { color: var(--mut); font-size: 16px; flex: 1; }
+.svc__body { color: var(--mut); font-size: 16px; flex: 1; transition: color 240ms ease; }
+.svc:hover .svc__body { color: #cfccc4; }
 .svc__price { color: var(--red); font-weight: 880; font-size: 1.25rem; font-stretch: 116%; }
 .svc__cta { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 760;
-  font-size: 15.5px; text-decoration: none; margin-top: 4px; transition: color 160ms ease; }
-.svc__cta svg { width: 16px; height: 16px; fill: var(--red); }
-.svc__cta:hover { color: var(--red); }
+  font-size: 15.5px; text-decoration: none; margin-top: 4px; align-self: flex-start;
+  border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px;
+  background: rgba(244, 242, 237, 0.03);
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease; }
+.svc__cta svg { width: 16px; height: 16px; fill: var(--red); transition: transform 240ms var(--ease-out), fill 180ms ease; }
+.svc__cta:hover { background: var(--red-d); border-color: var(--red-d); color: #fff;
+  box-shadow: 0 10px 26px rgba(179, 15, 22, 0.38); }
+.svc__cta:hover svg { fill: #fff; transform: translate(2px, -2px) rotate(-10deg) scale(1.14); }
+.svc__cta:active { filter: brightness(1.18); }
 
 /* ---------- reviews ---------- */
 .reviews { padding: 0 0 clamp(84px, 11vw, 140px); }
@@ -312,4 +331,7 @@ html.rv .rv.in { opacity: 1; transform: none; }
   .intro { display: none; }
   html.rv .rv { transform: none; transition: opacity 300ms ease; transition-delay: 0ms; }
   .sign__title, .btn { transition: none; }
+  .svc, .svc::after, .svc__cta, .svc__cta svg { transition: none; }
+  .svc:hover { transform: none; }
+  .svc::before { display: none; }
 }
