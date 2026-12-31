@@ -113,7 +113,8 @@ p, .sign__body { text-wrap: pretty; }
 /* ---------- header ---------- */
 .head { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--head-h);
   display: flex; align-items: center; gap: 28px; padding-inline: var(--edge);
-  background: rgba(11, 11, 12, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  /* 0.92, not less: over the bone work order a clearer bar turns grey, and the red icon and labels fail contrast */
+  background: rgba(11, 11, 12, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line); }
 .head__brand { flex: none; }
 .head__brand img { width: 100px; height: auto; }
