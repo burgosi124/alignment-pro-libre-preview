@@ -79,7 +79,7 @@ p, .sign__body { text-wrap: pretty; }
 /* ---------- buttons ---------- */
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 2px;
   font-weight: 780; font-size: 16.5px; text-decoration: none; letter-spacing: 0.01em;
-  transition: scale 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, box-shadow 200ms ease; }
+  transition: scale 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease; }
 /* press uses the separate `scale` property: site.js owns `transform` for the magnetic lean */
 .btn svg { width: 19px; height: 19px; fill: currentColor; flex: none; }
 .btn:active, .svc__cta:active, .head__call:active, .lang:active { scale: 0.97; }
@@ -88,33 +88,34 @@ p, .sign__body { text-wrap: pretty; }
 .btn--dark { background: var(--bone-ink); color: var(--bone); }
 .btn--ghost { border: 1px solid var(--line); color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  .btn--light:hover { background: #fff; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
-  .btn--red:hover { background: var(--red); box-shadow: 0 12px 28px rgba(179, 15, 22, 0.42); }
-  .btn--dark:hover { background: #000; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); }
-  .btn--ghost:hover { border-color: var(--ink); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4); }
+  .btn--light:hover { background: #fff; }
+  .btn--red:hover { background: var(--red); }
+  .btn--dark:hover { background: #000; }
+  .btn--ghost:hover { border-color: var(--ink); }
 }
 
 /* ---------- intro: the real emblem, lit like a sign ---------- */
 .intro { position: fixed; inset: 0; z-index: 80; background: #060607; display: grid; place-items: center;
-  transition: transform 600ms var(--ease-io);
+  transition: transform 400ms var(--ease-out);
   /* Fail-safe that needs NO JavaScript at all: if every script on the page dies,
-     this animation still lifts the curtain ~3.6s after load and releases the page. */
-  animation: introFailsafe 500ms ease 3.6s forwards; }
+     this animation still lifts the curtain ~2.6s after load and releases the page. */
+  animation: introFailsafe 400ms ease 2.6s forwards; }
 .intro.done { transform: translateY(-101%); pointer-events: none; }
 .intro.gone { display: none; }
 @keyframes introFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .intro__inner { display: grid; justify-items: center; gap: 26px; padding: 24px; }
-.intro__logo { width: min(430px, 74vw); height: auto; animation: introLogo 800ms var(--ease-out) both; }
+.intro__logo { width: min(430px, 74vw); height: auto; animation: introLogo 500ms var(--ease-out) both; }
 .intro__rule { width: min(430px, 74vw); height: 3px; background: var(--red); box-shadow: 0 9px 0 var(--red);
-  transform-origin: left; animation: introRule 500ms 420ms var(--ease-out) both; }
+  transform-origin: left; animation: introRule 350ms 200ms var(--ease-out) both; }
 @keyframes introLogo { from { opacity: 0; transform: scale(0.96) translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes introRule { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 
 /* ---------- header ---------- */
 .head { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--head-h);
   display: flex; align-items: center; gap: 28px; padding-inline: var(--edge);
-  /* 0.92, not less: over the bone work order a clearer bar turns grey, and the red icon and labels fail contrast */
-  background: rgba(11, 11, 12, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  /* near-solid: over the bone work order a clearer bar turns grey and the red icon fails contrast.
+     No backdrop blur: it cannot be seen through this and costs a repaint on every scrolled frame. */
+  background: rgba(11, 11, 12, 0.96);
   border-bottom: 1px solid var(--line); }
 .head__brand { flex: none; }
 .head__brand img { width: 100px; height: auto; }
@@ -232,16 +233,16 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
   background: var(--red-d); transform-origin: left; opacity: 0; }
 html.price-armed .price__fig > span, html.price-armed .price__amount ~ * { opacity: 0; }
 
-.price.is-in .price__fig > span { animation: priceTrue 1100ms both; }
+.price.is-in .price__fig > span { animation: priceTrue 900ms both; }
 .price.is-in .price__fig > :nth-child(1) { --off: -11deg; }
-.price.is-in .price__fig > :nth-child(2) { --off: 8deg; animation-delay: 60ms; }
-.price.is-in .price__fig > :nth-child(3) { --off: -9deg; animation-delay: 120ms; }
-.price.is-in .price__fig > :nth-child(4) { --off: 10deg; animation-delay: 180ms; }
-.price.is-in .price__fig::after { animation: priceSweep 950ms 520ms both; }
-.price.is-in .price__amount ~ * { animation: priceRise 500ms var(--ease-out) 160ms both; }
-.price.is-in .price__amount ~ :nth-child(4) { animation-delay: 210ms; }
-.price.is-in .price__amount ~ :nth-child(5) { animation-delay: 260ms; }
-.price.is-in .price__amount ~ :nth-child(6) { animation-delay: 310ms; }
+.price.is-in .price__fig > :nth-child(2) { --off: 8deg; animation-delay: 50ms; }
+.price.is-in .price__fig > :nth-child(3) { --off: -9deg; animation-delay: 100ms; }
+.price.is-in .price__fig > :nth-child(4) { --off: 10deg; animation-delay: 150ms; }
+.price.is-in .price__fig::after { animation: priceSweep 780ms 425ms both; }
+.price.is-in .price__amount ~ * { animation: priceRise 400ms var(--ease-out) 130ms both; }
+.price.is-in .price__amount ~ :nth-child(4) { animation-delay: 170ms; }
+.price.is-in .price__amount ~ :nth-child(5) { animation-delay: 210ms; }
+.price.is-in .price__amount ~ :nth-child(6) { animation-delay: 250ms; }
 @keyframes priceTrue {
   0% { opacity: 0; transform: translateY(16%) rotate(var(--off)) scale(0.95); animation-timing-function: var(--ease-out); }
   38%, 48% { opacity: 1; transform: rotate(var(--off)); animation-timing-function: var(--ease-io); }
@@ -270,46 +271,37 @@ html.price-armed .price__fig > span, html.price-armed .price__amount ~ * { opaci
   border: 1px solid var(--line); margin-top: 40px; }
 .svc { background: var(--bg); padding: 28px 26px 30px; display: flex; flex-direction: column; gap: 10px;
   position: relative; overflow: hidden; }
-/* the bay light: a pool of light follows the cursor across the card (vars set in site.js) */
-.svc::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(224, 26, 34, 0.14), rgba(244, 242, 237, 0.05) 45%, transparent 68%);
-  opacity: 0; transition: opacity 200ms ease; }
+/* the bay light: a fixed pool of light that site.js slides under the cursor. Only transform and
+   opacity ever change, so the gradient is painted once. */
+.glow { position: absolute; left: 50%; top: 50%; width: 680px; height: 680px; margin: -340px 0 0 -340px;
+  pointer-events: none; opacity: 0; transition: opacity 200ms ease;
+  background: radial-gradient(340px circle, rgba(224, 26, 34, 0.14), rgba(244, 242, 237, 0.05) 45%, transparent 68%); }
 .svc::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--red);
   transform: scaleX(0); transform-origin: left; transition: transform 250ms var(--ease-out); }
-.svc > * { position: relative; z-index: 1; }
-.svc__name { font-size: min(1.35rem, 9vw); font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em;
-  transition: transform 200ms var(--ease-out); }
-.review blockquote { transition: transform 200ms var(--ease-out); }
-.svc__body { color: var(--mut); font-size: 16px; flex: 1; transition: color 200ms ease; }
+.svc > :not(.glow) { position: relative; z-index: 1; }
+.svc__name { font-size: min(1.35rem, 9vw); font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em; }
+.svc__body { color: var(--mut); font-size: 16px; flex: 1; }
 .svc__price { color: var(--red); font-weight: 880; font-size: 1.25rem; font-stretch: 116%; }
 .svc__cta { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 760;
   font-size: 15.5px; text-decoration: none; margin-top: 4px; align-self: flex-start;
   border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px;
   background: rgba(244, 242, 237, 0.03);
-  transition: scale 140ms var(--ease-out), color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 200ms ease; }
+  transition: scale 140ms var(--ease-out), color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
 .svc__cta svg { width: 16px; height: 16px; fill: var(--red); transition: transform 200ms var(--ease-out), fill 160ms ease; }
 
 /* ---------- the same bay light on review cards and sign rows ---------- */
 .review { position: relative; overflow: hidden; }
-.review::before, .sign::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(224, 26, 34, 0.14), rgba(244, 242, 237, 0.05) 45%, transparent 68%);
-  opacity: 0; transition: opacity 200ms ease; }
 .review::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--red);
   transform: scaleX(0); transform-origin: left; transition: transform 250ms var(--ease-out); }
-.review > *, .sign > * { position: relative; z-index: 1; }
+.review > :not(.glow), .sign > :not(.glow) { position: relative; z-index: 1; }
 .sign { position: relative; overflow: hidden; }
 
-/* card hovers: mouse only (a tap would leave them stuck on). The cards hold still, because lifting
-   them made the bottom edge slip out from under the cursor and flicker. */
+/* card hovers: mouse only (a tap would leave them stuck on). Light and red line, nothing else: the card
+   is not a link, and its text should hold still while it is being read. */
 @media (hover: hover) and (pointer: fine) {
-  .svc:hover::before, .review:hover::before, .sign:hover::before { opacity: 1; }
+  :hover > .glow { opacity: 1; will-change: transform; }
   .svc:hover::after, .review:hover::after { transform: scaleX(1); }
-  .svc:hover .svc__name, .review:hover blockquote { transform: translateX(6px); }
-  .svc:hover .svc__body { color: #cfccc4; }
-  .svc__cta:hover { background: var(--red-d); border-color: var(--red-d); color: #fff;
-    box-shadow: 0 10px 26px rgba(179, 15, 22, 0.38); }
+  .svc__cta:hover { background: var(--red-d); border-color: var(--red-d); color: #fff; }
   .svc__cta:hover svg { fill: #fff; transform: translate(2px, -2px) scale(1.08); }
 }
 
@@ -432,7 +424,6 @@ html[lang="es"] .head .status { display: none; }
   .price.is-in .price__fig::after { animation: none; }
   /* colour feedback stays; everything that moves holds still */
   .btn, .svc__cta, .head__call, .lang { scale: none !important; }
-  .sign:hover .sign__title, .svc:hover .svc__name, .review:hover blockquote, .svc__cta:hover svg { transform: none; }
+  .sign:hover .sign__title, .svc__cta:hover svg { transform: none; }
   .svc::after, .review::after { transition: none; }
-  .svc::before, .review::before, .sign::before { display: none; }
 }

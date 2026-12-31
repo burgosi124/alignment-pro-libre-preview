@@ -93,18 +93,43 @@ document.querySelectorAll('[data-open-now]').forEach((el) => {
 
 /* ---------- smooth scroll (Lenis, vendored; touch stays native) ---------- */
 let lenis = null;
+let wake = () => {};
 if (!reduce.matches && typeof window.Lenis === 'function') {
-  lenis = new Lenis({ lerp: 0.1 });
-  const rafLoop = (time) => { lenis.raf(time); requestAnimationFrame(rafLoop); };
-  requestAnimationFrame(rafLoop);
+  // The loop runs only while the page is moving. Each wake restarts Lenis's clock first, or the
+  // idle time would count as one giant frame and the scroll would jump. Registered before Lenis's own listener.
+  let running = false, until = 0;
+  const loop = (time) => {
+    lenis.raf(Math.max(time, lenis.time || 0));
+    running = lenis.isScrolling || time < until;
+    if (running) requestAnimationFrame(loop);
+  };
+  wake = () => {
+    until = performance.now() + 200;
+    if (running) return;
+    running = true;
+    lenis.raf(performance.now());
+    requestAnimationFrame(loop);
+  };
+  window.addEventListener('wheel', () => wake(), { passive: true, capture: true });
+  lenis = new Lenis({ lerp: 0.14 });
 }
+const easeInOut = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2); // same shape as --ease-io
+let keyJumpAt = -1e4;
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const target = document.querySelector(a.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
     // detail 0 = fired from the keyboard: jump at once, no travel to wait for
-    if (lenis) lenis.scrollTo(target, { offset: -64, immediate: e.detail === 0 });
+    const byKey = e.detail === 0;
+    if (byKey) keyJumpAt = performance.now();
+    if (lenis) {
+      wake();
+      // farther takes a little longer, never more than 0.9s
+      const far = Math.abs(target.getBoundingClientRect().top - 64);
+      lenis.scrollTo(target, byKey ? { offset: -64, immediate: true }
+        : { offset: -64, duration: Math.min(0.9, 0.5 + far / 10000), easing: easeInOut });
+    }
     else target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
     // preventDefault also cancels the browser's own focus move: do it here, so the keyboard follows the jump
     target.setAttribute('tabindex', '-1');
@@ -124,17 +149,17 @@ if (intro) {
     if (lenis) lenis.stop();
     document.body.style.overflow = 'hidden';
     let finished = false;
-    const finish = () => {
+    const finish = (now) => {
       if (finished) return;
       finished = true;
-      intro.classList.add('done');
+      intro.classList.add(now === true ? 'gone' : 'done');
       document.body.style.overflow = '';
       if (lenis) lenis.start();
-      setTimeout(() => intro.classList.add('gone'), 680);
+      setTimeout(() => intro.classList.add('gone'), 440);
     };
-    const skip = () => finish();
-    setTimeout(finish, 1350);
-    setTimeout(() => intro.classList.add('gone'), 2600); // failsafe, whatever happens
+    const skip = (e) => finish(e.type === 'keydown'); // a key press never waits for the curtain
+    setTimeout(finish, 700);
+    setTimeout(() => intro.classList.add('gone'), 2000); // failsafe, whatever happens
     ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) =>
       window.addEventListener(ev, skip, { once: true, passive: true }),
     );
@@ -151,50 +176,65 @@ if (figure && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     io.disconnect();
-    price.classList.add('is-in');
     root.classList.remove('price-armed');
-    setTimeout(() => price.classList.remove('is-in'), 1700);
+    if (performance.now() - keyJumpAt < 400) return; // arrived by keyboard: already in place
+    price.classList.add('is-in');
+    setTimeout(() => price.classList.remove('is-in'), 1400);
   }, { threshold: 0.6 });
   root.classList.add('price-armed');
   parts.forEach((el) => io.observe(el));
 }
 
-/* ---------- the bay light follows the cursor on every card; every button leans toward it ---------- */
-if (!reduce.matches && window.matchMedia('(pointer: fine)').matches) {
-  document.querySelectorAll('.svc, .review, .sign').forEach((card) => {
-    let raf = 0;
-    card.addEventListener('pointermove', (e) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-        card.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-      });
-    });
-  });
-  document.documentElement.classList.add('mag');
-  document.querySelectorAll('.svc__cta, .btn, .head__call').forEach((btn) => {
-    let tx = 0, ty = 0, cx = 0, cy = 0, anim = 0;
-    const step = () => {
-      cx += (tx - cx) * 0.22;
-      cy += (ty - cy) * 0.22;
-      btn.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
-      if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) {
-        anim = requestAnimationFrame(step);
-      } else {
-        anim = 0;
-        if (tx === 0 && ty === 0) btn.style.transform = '';
-      }
+/* ---------- the bay light trails the cursor on every card; the big buttons lean toward it ---------- */
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  // Eases a point toward its target with a time constant, so it feels the same at 60 and 120 Hz,
+  // writes only that element's transform, and stops asking for frames once it arrives.
+  const follow = (el, tau) => {
+    const p = { x: 0, y: 0, tx: 0, ty: 0 };
+    let raf = 0, last = 0;
+    const draw = () => { el.style.transform = p.x || p.y ? `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0)` : ''; };
+    const step = (now) => {
+      const k = 1 - Math.exp(-Math.min(Math.max(now - last, 1), 50) / tau);
+      last = now;
+      p.x += (p.tx - p.x) * k;
+      p.y += (p.ty - p.y) * k;
+      if (Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > 0.05) raf = requestAnimationFrame(step);
+      else { raf = 0; p.x = p.tx; p.y = p.ty; }
+      draw();
     };
-    const kick = () => { if (!anim) anim = requestAnimationFrame(step); };
-    btn.addEventListener('pointermove', (e) => {
-      const r = btn.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 10;
-      ty = ((e.clientY - r.top) / r.height - 0.5) * 7;
-      kick();
-    });
-    btn.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+    p.to = (x, y, snap) => {
+      p.tx = x; p.ty = y;
+      if (snap && !raf) { p.x = x; p.y = y; draw(); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    };
+    return p;
+  };
+
+  document.querySelectorAll('.svc, .review, .sign').forEach((card) => {
+    const glow = document.createElement('i');
+    glow.className = 'glow';
+    glow.setAttribute('aria-hidden', 'true');
+    card.prepend(glow);
+    if (reduce.matches) return; // the light still fades in, it just stays centred
+    const light = follow(glow, 60);
+    const aim = (e) => {
+      const r = card.getBoundingClientRect();
+      light.to(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, e.type === 'pointerenter');
+    };
+    card.addEventListener('pointerenter', aim);
+    card.addEventListener('pointermove', aim, { passive: true });
   });
+
+  if (!reduce.matches) {
+    document.querySelectorAll('.btn').forEach((btn) => {
+      const lean = follow(btn, 67);
+      btn.addEventListener('pointermove', (e) => {
+        // measured from where the button rests, not from where the lean has already carried it
+        const r = btn.getBoundingClientRect();
+        lean.to(((e.clientX - r.left + lean.x) / r.width - 0.5) * 10, ((e.clientY - r.top + lean.y) / r.height - 0.5) * 7);
+      }, { passive: true });
+      btn.addEventListener('pointerleave', () => lean.to(0, 0));
+    });
+  }
 }
 })();
