@@ -54,26 +54,29 @@ const fmt = (s) => {
 
 function shopNow(tz) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', month: '2-digit', day: '2-digit',
+    timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
   }).formatToParts(new Date());
   const get = (k) => parts.find((x) => x.type === k)?.value;
   const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  return { wd, min: Number(get('hour')) * 60 + Number(get('minute')), md: `${get('month')}-${get('day')}` };
+  // calendar day `off` days from today at the shop, as MM-DD (UTC math: no DST surprises)
+  const mdAt = (off) => new Date(Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day')) + off))
+    .toISOString().slice(5, 10);
+  return { wd, min: Number(get('hour')) * 60 + Number(get('minute')), mdAt };
 }
 
 function statusFor(data) {
   const now = shopNow(data.timeZone);
   const ruleFor = (wd) => data.hours.find((h) => h.days.includes(wd));
-  const closedToday = data.closedDates.includes(now.md);
+  const closedOn = (off) => data.closedDates.includes(now.mdAt(off));
   const today = ruleFor(now.wd);
-  if (today && !closedToday && now.min >= toMin(today.open) && now.min < toMin(today.close)) {
+  if (today && !closedOn(0) && now.min >= toMin(today.open) && now.min < toMin(today.close)) {
     return { open: true, text: STR.openUntil(fmt(today.close)) };
   }
-  for (let off = 0; off < 8; off++) {
+  for (let off = 0; off < 14; off++) {
     const wd = (now.wd + off) % 7;
     const h = ruleFor(wd);
-    if (!h) continue;
-    if (off === 0 && (closedToday || now.min >= toMin(h.open))) continue;
+    if (!h || closedOn(off)) continue; // a holiday is never the next opening day
+    if (off === 0 && now.min >= toMin(h.open)) continue;
     const day = off === 0 ? STR.today : off === 1 ? STR.tomorrow : STR.days[wd];
     return { open: false, text: STR.closedOpens(day, fmt(h.open)) };
   }
