@@ -140,27 +140,22 @@ if (intro) {
   }
 }
 
-/* ---------- the $100 counts up when its work order arrives ---------- */
-const amount = document.querySelector('[data-countup]');
-if (amount && !reduce.matches && 'IntersectionObserver' in window) {
-  const target = Number(amount.dataset.countup);
-  const io = new IntersectionObserver(
-    (entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const dur = 950;
-      const tick = (now) => {
-        const k = Math.min((now - t0) / dur, 1);
-        const eased = 1 - Math.pow(1 - k, 4);
-        amount.textContent = String(Math.round(target * eased));
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    },
-    { threshold: 0.5 },
-  );
-  io.observe(amount);
+/* ---------- the $100 trues up when its work order arrives (motion lives in site.css) ---------- */
+const price = document.querySelector('.price');
+const figure = price?.querySelector('.price__amount');
+if (figure && 'IntersectionObserver' in window) {
+  const root = document.documentElement;
+  // everything from the figure down is watched, so arriving from below never meets a blank block
+  const parts = [...figure.parentElement.children].slice([...figure.parentElement.children].indexOf(figure));
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    price.classList.add('is-in');
+    root.classList.remove('price-armed');
+    setTimeout(() => price.classList.remove('is-in'), 1700);
+  }, { threshold: 0.6 });
+  root.classList.add('price-armed');
+  parts.forEach((el) => io.observe(el));
 }
 
 /* ---------- the bay light follows the cursor on every card; every button leans toward it ---------- */

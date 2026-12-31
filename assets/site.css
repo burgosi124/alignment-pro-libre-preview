@@ -210,6 +210,37 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .price__ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
 .price__note { color: var(--bone-mut); font-size: 15px; margin-top: 26px; }
 
+/* the $100 comes in out of alignment, a line sweeps under it, and each figure trues up as it passes.
+   Armed by site.js only, plays once, then both classes are dropped: at rest nothing here applies. */
+.price__fig { position: relative; display: inline-block; }
+.price__fig > span { display: inline-block; transform-origin: 50% 80%; }
+.price__fig::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.06em; height: 3px;
+  background: var(--red-d); transform-origin: left; opacity: 0; }
+html.price-armed .price__fig > span, html.price-armed .price__amount ~ * { opacity: 0; }
+
+.price.is-in .price__fig > span { animation: priceTrue 1100ms both; }
+.price.is-in .price__fig > :nth-child(1) { --off: -11deg; }
+.price.is-in .price__fig > :nth-child(2) { --off: 8deg; animation-delay: 60ms; }
+.price.is-in .price__fig > :nth-child(3) { --off: -9deg; animation-delay: 120ms; }
+.price.is-in .price__fig > :nth-child(4) { --off: 10deg; animation-delay: 180ms; }
+.price.is-in .price__fig::after { animation: priceSweep 950ms 520ms both; }
+.price.is-in .price__amount ~ * { animation: priceRise 500ms var(--ease-out) 160ms both; }
+.price.is-in .price__amount ~ :nth-child(4) { animation-delay: 210ms; }
+.price.is-in .price__amount ~ :nth-child(5) { animation-delay: 260ms; }
+.price.is-in .price__amount ~ :nth-child(6) { animation-delay: 310ms; }
+@keyframes priceTrue {
+  0% { opacity: 0; transform: translateY(16%) rotate(var(--off)) scale(0.95); animation-timing-function: var(--ease-out); }
+  38%, 48% { opacity: 1; transform: rotate(var(--off)); animation-timing-function: var(--ease-io); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes priceSweep {
+  0% { opacity: 1; transform: scaleX(0); animation-timing-function: var(--ease-io); }
+  68% { opacity: 1; transform: scaleX(1); animation-timing-function: var(--ease-out); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes priceRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes priceFade { from { opacity: 0; } to { opacity: 1; } }
+
 /* ---------- full-bleed break ---------- */
 .break { position: relative; min-height: 72svh; display: grid; place-items: center; overflow: hidden; }
 .break picture, .break img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -373,6 +404,8 @@ html[lang="es"] .head .status { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .intro { display: none; }
+  .price.is-in .price__fig > span, .price.is-in .price__amount ~ * { animation: priceFade 300ms ease both; }
+  .price.is-in .price__fig::after { animation: none; }
   .sign__title, .btn { transition: none; }
   .svc, .svc::after, .svc__cta, .svc__cta svg { transition: none; }
   .svc:hover { transform: none; }
