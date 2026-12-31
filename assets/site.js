@@ -19,9 +19,11 @@ try {
     if (lang === 'en' && wantsEs) {
       sessionStorage.setItem('ap2-langredir', '1');
       location.replace('es/');
+      return; // leaving: do not spend the once-per-session intro here
     } else if (lang === 'es' && choice === 'en') {
       sessionStorage.setItem('ap2-langredir', '1');
       location.replace('../');
+      return;
     }
   }
 } catch { /* private mode: the page still works */ }
@@ -153,6 +155,7 @@ if (intro) {
       if (finished) return;
       finished = true;
       intro.classList.add(now === true ? 'gone' : 'done');
+      if (now !== true) document.querySelector('.hero__h1')?.classList.add('is-pulling');
       document.body.style.overflow = '';
       if (lenis) lenis.start();
       setTimeout(() => intro.classList.add('gone'), 440);
@@ -164,6 +167,17 @@ if (intro) {
       window.addEventListener(ev, skip, { once: true, passive: true }),
     );
   }
+}
+
+/* ---------- phone bar: steps aside while the hero shows the same two buttons ---------- */
+const heroCtas = document.querySelector('.hero__ctas');
+if (heroCtas && 'IntersectionObserver' in window) {
+  const root = document.documentElement;
+  new IntersectionObserver(([e]) => {
+    root.classList.toggle('bar-away', e.intersectionRatio >= 0.6);
+    // the first placement is instant; only later changes slide
+    if (!root.classList.contains('bar-live')) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('bar-live')));
+  }, { threshold: 0.6 }).observe(heroCtas);
 }
 
 /* ---------- the $100 trues up when its work order arrives (motion lives in site.css) ---------- */

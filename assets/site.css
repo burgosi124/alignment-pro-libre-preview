@@ -44,6 +44,9 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent;
   /* keyboard focus and jumps stop clear of the fixed header */
   scroll-padding-top: var(--head-h); }
 a { touch-action: manipulation; }
+/* switching language crossfades instead of cutting */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: ease; }
 html.lenis, html.lenis body { height: auto; }
 /* Lenis moves the page itself: native smoothing on top of it would double the easing */
 html.lenis { scroll-behavior: auto; }
@@ -101,7 +104,7 @@ p, .sign__body { text-wrap: pretty; }
      this animation still lifts the curtain ~2.6s after load and releases the page. */
   animation: introFailsafe 400ms ease 2.6s forwards; }
 .intro.done { transform: translateY(-101%); pointer-events: none; }
-.intro.gone { display: none; }
+.intro.gone, html.intro-seen .intro { display: none; } /* intro-seen: set in <head>, so it never flashes */
 @keyframes introFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .intro__inner { display: grid; justify-items: center; gap: 26px; padding: 24px; }
 .intro__logo { width: min(430px, 74vw); height: auto; animation: introLogo 500ms var(--ease-out) both; }
@@ -113,9 +116,8 @@ p, .sign__body { text-wrap: pretty; }
 /* ---------- header ---------- */
 .head { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--head-h);
   display: flex; align-items: center; gap: 28px; padding-inline: var(--edge);
-  /* near-solid: over the bone work order a clearer bar turns grey and the red icon fails contrast.
-     No backdrop blur: it cannot be seen through this and costs a repaint on every scrolled frame. */
-  background: rgba(11, 11, 12, 0.96);
+  /* solid: anything clearer turns grey over the bone work order and lets headlines ghost through */
+  background: var(--bg);
   border-bottom: 1px solid var(--line); }
 .head__brand { flex: none; }
 .head__brand img { width: 100px; height: auto; }
@@ -165,6 +167,14 @@ p, .sign__body { text-wrap: pretty; }
   text-transform: none; letter-spacing: 0; color: var(--red); font-size: 1.05em;
   /* the brand red needs near-black behind it: a soft local shade, so the photo stays visible around it */
   text-shadow: 0 1px 10px rgba(11,11,12,0.9), 0 2px 22px rgba(11,11,12,0.85), 0 2px 40px rgba(11,11,12,0.7); }
+.hero__h1 em { display: inline-block; }
+/* once, as the intro lifts: the word drifts aside and is brought back, which is what it says */
+.hero__h1.is-pulling em { animation: heroPull 700ms 250ms both; }
+@keyframes heroPull {
+  0% { transform: none; animation-timing-function: var(--ease-io); }
+  50% { transform: translateX(0.12em); animation-timing-function: var(--ease-io); }
+  100% { transform: none; }
+}
 .hero__sub { color: #d8d5cd; font-size: clamp(17px, 1.6vw, 20px); max-width: 56ch; }
 .hero__ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
 .hero__foot { position: relative; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap;
@@ -364,6 +374,9 @@ html.price-armed .price__fig > span, html.price-armed .price__amount ~ * { opaci
   .bar .bar__call:active { background: #d9d6cf; }
   .bar .bar__wa:active { background: #8c0b11; }
   html { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* site.js tucks the bar away while the hero shows the same two buttons; keyboard focus always brings it back */
+  html.bar-live .bar { transition: transform 250ms var(--ease-out), opacity 200ms ease; }
+  html.bar-away .bar:not(:focus-within) { transform: translateY(100%); pointer-events: none; }
   .bar svg { width: 18px; height: 18px; fill: currentColor; }
   .bar__call { background: var(--bone); color: var(--bone-ink); }
   .bar__wa { background: var(--red-d); color: #fff; }
@@ -426,4 +439,7 @@ html[lang="es"] .head .status { display: none; }
   .btn, .svc__cta, .head__call, .lang { scale: none !important; }
   .sign:hover .sign__title, .svc__cta:hover svg { transform: none; }
   .svc::after, .review::after { transition: none; }
+  .hero__h1.is-pulling em { animation: none; }
+  html.bar-live .bar { transition: opacity 200ms ease; }
+  html.bar-away .bar:not(:focus-within) { transform: none; opacity: 0; }
 }
