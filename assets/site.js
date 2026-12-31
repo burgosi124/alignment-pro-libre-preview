@@ -103,7 +103,8 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
     const target = document.querySelector(a.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { offset: -64 });
+    // detail 0 = fired from the keyboard: jump at once, no travel to wait for
+    if (lenis) lenis.scrollTo(target, { offset: -64, immediate: e.detail === 0 });
     else target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
     // preventDefault also cancels the browser's own focus move: do it here, so the keyboard follows the jump
     target.setAttribute('tabindex', '-1');
