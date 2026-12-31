@@ -22,6 +22,9 @@ try {
   $('.es').textContent = tx;
 } catch { /* el horario ya está escrito al lado */ }
 
+/* ---------- la sección donde estás, marcada en el menú ---------- */
+{ const o = new IntersectionObserver(es => es.forEach(e => { const a = $(`.cab nav a[href="#${e.target.id}"]`); if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' }); $$('.cab nav a').forEach(a => o.observe($(a.hash))); }
+
 if (reduce) return;
 const chico = Math.min(innerWidth, screen.width) <= 820, dirW = chico ? 'wm/' : 'w/';
 let W = [];

@@ -1,7 +1,7 @@
 /* Alignment Pro 2, «Cero». Concreto, grafito y el rojo del logo. Retícula de 8 px. */
 @font-face{font-family:Overpass;src:url(f/o.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Overpass Mono";src:url(f/om.woff2) format("woff2");font-weight:300 700;font-display:swap}
-:root{--c:#dddeda;--l:#ecedea;--g:#1f2428;--s:#4a5257;--r:#e01a22;--rd:#b9121a;--h:#b9bcb8;
+:root{--c:#dddeda;--l:#ecedea;--g:#1f2428;--s:#3d454a;--r:#e01a22;--rd:#b9121a;--h:#b9bcb8;
  --p:clamp(20px,5vw,96px);--bar:88px;--out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1)}
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
@@ -34,6 +34,7 @@ p{text-wrap:pretty}
 .cab nav{display:flex;gap:28px;margin-left:auto}
 .cab nav a,.cab .id,.cab .tel{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding-top:3px;background:linear-gradient(var(--r),var(--r)) 0 calc(50% + 14px)/0 2px no-repeat;transition:background-size .22s var(--out)}
 .cab .tel{font-weight:600}
+.cab nav a[aria-current]{background-size:100% 2px}
 @media (hover:hover) and (pointer:fine){.cab nav a:hover,.cab .id:hover,.cab .tel:hover{background-size:100% 2px}}
 
 /* llanta que sirve de cero */
@@ -93,7 +94,7 @@ html:not(.cine) .an .mono,html:not(.cine) #c2,html:not(.cine) #gl,html:not(.cine
 .cine .fot .capas img{position:absolute;left:0;top:0;height:auto}
 .cine .fot .g{filter:grayscale(1) brightness(.88)}
 .cine .fot .pal{left:0;transform:translateY(120%);transition:none}
-.cine .fot figcaption{transform:translateX(calc(100% + var(--p)));transition:transform .6s var(--out)}
+.cine .fot figcaption{transform:translateX(110vw);transition:transform .6s var(--out)}
 .cine .fot.on figcaption{transform:none}
 .las{position:absolute;z-index:6;top:0;bottom:0;left:-6px;width:8px;background:var(--r);visibility:hidden}
 
@@ -196,7 +197,7 @@ section.s{padding:clamp(72px,10vw,160px) var(--p)}
  .pie p{font-size:min(6.6vw,3.6svh);line-height:1.3}
  .cine .tx .t{bottom:104px;right:var(--p)}
  .cine .tx .an{left:var(--p);top:calc(var(--bar) + 2svh)}
- .cine .fot figcaption{bottom:104px}
+ .cine .fot figcaption{bottom:104px;left:var(--p);right:auto;margin-right:var(--p)}
  .pre .ab{grid-template-columns:1fr}
  .pre .b{flex:1 1 100%}
  .sen .fila{display:block}
