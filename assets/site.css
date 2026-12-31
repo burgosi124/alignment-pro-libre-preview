@@ -33,6 +33,9 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   --head-h: 64px;
+  --gutter: clamp(20px, 5vw, 56px);
+  /* full-width bars: pads their content onto the same lines as the 1280px .wrap */
+  --edge: max(var(--gutter), calc((100% - 1280px) / 2 + var(--gutter)));
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -60,13 +63,11 @@ a { color: inherit; }
   padding: 10px 16px; font-weight: 700; text-decoration: none; transition: top 160ms var(--ease-out); }
 .skip:focus { top: 12px; }
 
-.wrap { max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 56px); }
+.wrap { max-width: 1280px; margin-inline: auto; padding-inline: var(--gutter); }
 
 .eyebrow { font-size: 12.5px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mut); }
-/* brand red is 4.06:1 on the page black: fine for display type, too low at this size */
-.eyebrow--red { color: var(--ink); }
 .h2 { font-size: clamp(min(2rem, 11.4vw), 4.6vw, 3.4rem); font-weight: 850; font-stretch: 118%; letter-spacing: -0.015em;
-  line-height: 1.02; text-transform: uppercase; margin: 14px 0 18px; }
+  line-height: 1.02; text-transform: uppercase; margin: 0 0 18px; }
 .lede { color: var(--mut); max-width: 52ch; font-size: 18px; }
 
 /* ---------- buttons ---------- */
@@ -107,10 +108,12 @@ html.mag .btn:active { filter: brightness(1.12); }
 
 /* ---------- header ---------- */
 .head { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--head-h);
-  display: flex; align-items: center; gap: 28px; padding-inline: clamp(16px, 4vw, 44px);
+  display: flex; align-items: center; gap: 28px; padding-inline: var(--edge);
   background: rgba(11, 11, 12, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line); }
+.head__brand { flex: none; }
 .head__brand img { width: 100px; height: auto; }
+.head .status { white-space: nowrap; }
 .head__nav { display: flex; gap: 26px; margin-inline: auto; }
 .head__nav a { text-decoration: none; font-size: 13.5px; font-weight: 750; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--mut); transition: color 160ms ease; white-space: nowrap;
@@ -144,7 +147,7 @@ html.mag .btn:active { filter: brightness(1.12); }
     linear-gradient(to top, rgba(11,11,12,0.96) 4%, rgba(11,11,12,0.38) 52%, rgba(11,11,12,0.5) 100%); }
 }
 .hero .eyebrow { color: var(--ink); }
-.hero__inner { position: relative; padding: clamp(24px, 5vw, 56px); max-width: 1280px; width: 100%; margin-inline: auto; }
+.hero__inner { position: relative; padding: clamp(24px, 5vw, 56px) var(--gutter); max-width: 1280px; width: 100%; margin-inline: auto; }
 .hero__h1 { font-size: clamp(min(2.7rem, 17vw), 8.2vw, 6.4rem); font-weight: 880; font-stretch: 124%; letter-spacing: -0.01em;
   line-height: 0.98; text-transform: uppercase; max-width: 12ch; margin: 16px 0 20px; }
 .hero__h1 em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400;
@@ -154,7 +157,7 @@ html.mag .btn:active { filter: brightness(1.12); }
 .hero__sub { color: #d8d5cd; font-size: clamp(17px, 1.6vw, 20px); max-width: 56ch; }
 .hero__ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
 .hero__foot { position: relative; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap;
-  border-top: 1px solid var(--line); padding: 15px clamp(20px, 5vw, 56px);
+  border-top: 1px solid var(--line); padding: 15px var(--edge);
   font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); }
 .hero__rating { display: inline-flex; align-items: center; gap: 9px; }
 .stars { display: inline-flex; gap: 2px; color: var(--red); }
@@ -322,11 +325,6 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
   .hero { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 
-/* ---------- reveal (armed by JS only, so no-JS still reads everything) ---------- */
-html.rv .rv { opacity: 0; transform: translateY(22px);
-  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--d, 0ms); }
-html.rv .rv.in { opacity: 1; transform: none; }
-
 /* ---------- responsive ---------- */
 /* mid widths: the full header (nav + status + phone) only fits on one line if the gaps
    breathe less; below that the nav steps aside instead of wrapping its labels */
@@ -343,9 +341,8 @@ html.rv .rv.in { opacity: 1; transform: none; }
 }
 /* the open/closed status is the first thing to step aside when the bar gets crowded
    (it steps aside on small screens already, and it still shows in the Visit section) */
-@media (max-width: 1400px) {
-  html[lang="es"] .head .status { display: none; }
-}
+/* Spanish labels are longer: next to the nav there is never room for it on one line */
+html[lang="es"] .head .status { display: none; }
 @media (max-width: 1240px) {
   .head .status { display: none; }
 }
@@ -376,7 +373,6 @@ html.rv .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .intro { display: none; }
-  html.rv .rv { transform: none; transition: opacity 300ms ease; transition-delay: 0ms; }
   .sign__title, .btn { transition: none; }
   .svc, .svc::after, .svc__cta, .svc__cta svg { transition: none; }
   .svc:hover { transform: none; }

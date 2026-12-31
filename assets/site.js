@@ -140,24 +140,6 @@ if (intro) {
   }
 }
 
-/* ---------- reveals: transform/opacity only, strong ease-out, small stagger ---------- */
-const rvEls = document.querySelectorAll('.rv');
-if (!reduce.matches && 'IntersectionObserver' in window && rvEls.length) {
-  document.documentElement.classList.add('rv');
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const el = e.target;
-      el.classList.add('in');
-      io.unobserve(el);
-      // once the entrance is over, let go: its rules outrank the cards' own hover lift
-      setTimeout(() => el.classList.remove('rv', 'in'), 750 + (parseFloat(el.style.getPropertyValue('--d')) || 0));
-    }),
-    { threshold: 0.15, rootMargin: '0px 0px -6% 0px' },
-  );
-  rvEls.forEach((el) => io.observe(el));
-}
-
 /* ---------- the $100 counts up when its work order arrives ---------- */
 const amount = document.querySelector('[data-countup]');
 if (amount && !reduce.matches && 'IntersectionObserver' in window) {
