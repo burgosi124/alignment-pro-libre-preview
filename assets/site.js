@@ -105,6 +105,9 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
     e.preventDefault();
     if (lenis) lenis.scrollTo(target, { offset: -64 });
     else target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+    // preventDefault also cancels the browser's own focus move: do it here, so the keyboard follows the jump
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
   });
 });
 
@@ -142,7 +145,14 @@ const rvEls = document.querySelectorAll('.rv');
 if (!reduce.matches && 'IntersectionObserver' in window && rvEls.length) {
   document.documentElement.classList.add('rv');
   const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+    (entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.classList.add('in');
+      io.unobserve(el);
+      // once the entrance is over, let go: its rules outrank the cards' own hover lift
+      setTimeout(() => el.classList.remove('rv', 'in'), 750 + (parseFloat(el.style.getPropertyValue('--d')) || 0));
+    }),
     { threshold: 0.15, rootMargin: '0px 0px -6% 0px' },
   );
   rvEls.forEach((el) => io.observe(el));

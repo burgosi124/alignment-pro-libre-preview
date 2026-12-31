@@ -10,6 +10,14 @@
   font-stretch: 62% 125%;
   font-display: swap;
 }
+/* Stand-in while Archivo loads: the system Arial/Roboto scaled to Archivo's measured widths
+   (body 0.98x, bold 1.01x, expanded headlines 1.25x), so lines wrap the same and nothing jumps. */
+@font-face { font-family: 'Archivo Fallback'; font-weight: 100 699; font-stretch: 62% 109%;
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Liberation Sans'); size-adjust: 98%; }
+@font-face { font-family: 'Archivo Fallback'; font-weight: 700 900; font-stretch: 62% 109%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold'); size-adjust: 101%; }
+@font-face { font-family: 'Archivo Fallback'; font-weight: 700 900; font-stretch: 110% 125%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold'); size-adjust: 125%; }
 
 :root {
   --bg: #0b0b0c;
@@ -35,7 +43,7 @@ html.lenis, html.lenis body { height: auto; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Archivo', system-ui, sans-serif;
+  font-family: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -45,6 +53,8 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 ::selection { background: var(--red); color: #fff; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+/* sections only receive focus from a jump link: no ring around a whole section */
+[tabindex="-1"]:focus { outline: none; }
 
 .skip { position: fixed; left: 16px; top: -60px; z-index: 90; background: var(--bone); color: var(--bone-ink);
   padding: 10px 16px; font-weight: 700; text-decoration: none; transition: top 160ms var(--ease-out); }
@@ -55,7 +65,7 @@ a { color: inherit; }
 .eyebrow { font-size: 12.5px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mut); }
 /* brand red is 4.06:1 on the page black: fine for display type, too low at this size */
 .eyebrow--red { color: var(--ink); }
-.h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 850; font-stretch: 118%; letter-spacing: -0.015em;
+.h2 { font-size: clamp(min(2rem, 11.4vw), 4.6vw, 3.4rem); font-weight: 850; font-stretch: 118%; letter-spacing: -0.015em;
   line-height: 1.02; text-transform: uppercase; margin: 14px 0 18px; }
 .lede { color: var(--mut); max-width: 52ch; font-size: 18px; }
 
@@ -103,14 +113,16 @@ html.mag .btn:active { filter: brightness(1.12); }
 .head__brand img { width: 100px; height: auto; }
 .head__nav { display: flex; gap: 26px; margin-inline: auto; }
 .head__nav a { text-decoration: none; font-size: 13.5px; font-weight: 750; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--mut); transition: color 160ms ease; white-space: nowrap; }
+  text-transform: uppercase; color: var(--mut); transition: color 160ms ease; white-space: nowrap;
+  padding-block: 12px; }
 .head__nav a:hover { color: var(--ink); }
 .head__right { display: flex; align-items: center; gap: 18px; margin-inline-start: auto; }
 .head__nav + .head__right { margin-inline-start: 0; }
-.head__call { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
+.head__call { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; gap: 8px; text-decoration: none; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
 .head__call svg { width: 16px; height: 16px; fill: var(--red); }
 .lang { font-weight: 800; font-size: 13.5px; letter-spacing: 0.08em; text-decoration: none;
-  border: 1px solid var(--line); padding: 7px 11px; border-radius: 2px; }
+  border: 1px solid var(--line); padding: 7px 11px; border-radius: 2px;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
 .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 650; color: var(--mut); }
 .status__dot { width: 8px; height: 8px; border-radius: 50%; background: #6b6b66; flex: none; }
 .status.is-open .status__dot { background: #35d07f; }
@@ -133,7 +145,7 @@ html.mag .btn:active { filter: brightness(1.12); }
 }
 .hero .eyebrow { color: var(--ink); }
 .hero__inner { position: relative; padding: clamp(24px, 5vw, 56px); max-width: 1280px; width: 100%; margin-inline: auto; }
-.hero__h1 { font-size: clamp(2.7rem, 8.2vw, 6.4rem); font-weight: 880; font-stretch: 124%; letter-spacing: -0.01em;
+.hero__h1 { font-size: clamp(min(2.7rem, 17vw), 8.2vw, 6.4rem); font-weight: 880; font-stretch: 124%; letter-spacing: -0.01em;
   line-height: 0.98; text-transform: uppercase; max-width: 12ch; margin: 16px 0 20px; }
 .hero__h1 em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400;
   text-transform: none; letter-spacing: 0; color: var(--red); font-size: 1.05em;
@@ -157,7 +169,7 @@ html.mag .btn:active { filter: brightness(1.12); }
    hero lands on exactly one screen again. The photo box is also pinned to the viewport
    height, so at any given viewport the car frames identically in both languages —
    the full-windshield framing Spanish already had. English is not touched. */
-html[lang="es"] .hero__h1 { font-size: clamp(2.55rem, 7.5vw, 5.4rem); line-height: 0.94; margin: 12px 0 16px; }
+html[lang="es"] .hero__h1 { font-size: clamp(min(2.55rem, 17vw), 7.5vw, 5.4rem); line-height: 0.94; margin: 12px 0 16px; }
 html[lang="es"] .hero__inner { padding-block: clamp(20px, 3.6vw, 38px); }
 html[lang="es"] .hero__ctas { margin-top: 22px; }
 html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
@@ -172,7 +184,7 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .signs__rows { border-bottom: 1px solid var(--line); }
 .sign { display: block; text-decoration: none; border-top: 1px solid var(--line); padding: 30px 10px 26px;
   transition: background-color 200ms ease; }
-.sign__title { display: block; font-size: clamp(1.55rem, 2.6vw, 2.15rem); font-weight: 820; font-stretch: 116%;
+.sign__title { display: block; font-size: clamp(min(1.55rem, 11vw), 2.6vw, 2.15rem); font-weight: 820; font-stretch: 116%;
   letter-spacing: -0.01em; line-height: 1.08; transition: transform 200ms var(--ease-out); }
 .sign__body { display: block; color: var(--mut); max-width: 54ch; margin-top: 10px; }
 .sign__ask { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--ink);
@@ -187,10 +199,10 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .price { background: var(--bone); color: var(--bone-ink); padding: clamp(84px, 10vw, 128px) 0; }
 .price__inner { text-align: center; }
 .price .eyebrow { color: var(--red-d); }
-.price__amount { font-size: clamp(6.5rem, 21vw, 15.5rem); font-weight: 900; font-stretch: 125%;
+.price__amount { font-size: clamp(min(6.5rem, 32.5vw), 21vw, 15.5rem); font-weight: 900; font-stretch: 125%;
   line-height: 0.9; color: var(--red); letter-spacing: -0.02em; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
 .price__cur { font-size: 0.42em; vertical-align: 0.9em; margin-right: 0.04em; }
-.price__label { font-size: clamp(1.3rem, 2.6vw, 2rem); font-weight: 850; font-stretch: 116%; text-transform: uppercase; }
+.price__label { font-size: clamp(min(1.3rem, 10vw), 2.6vw, 2rem); font-weight: 850; font-stretch: 116%; text-transform: uppercase; }
 .price__line { color: var(--bone-mut); font-size: 18.5px; max-width: 52ch; margin: 16px auto 0; }
 .price__ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
 .price__note { color: var(--bone-mut); font-size: 15px; margin-top: 26px; }
@@ -201,7 +213,7 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .break img { object-fit: cover; }
 .break::after { content: ''; position: absolute; inset: 0; background: rgba(11, 11, 12, 0.52); }
 .break__line { position: relative; z-index: 1; text-align: center; padding: 24px; max-width: 22ch;
-  font-size: clamp(1.9rem, 4.6vw, 3.6rem); font-weight: 850; font-stretch: 120%; line-height: 1.05;
+  font-size: clamp(min(1.9rem, 9.6vw), 4.6vw, 3.6rem); font-weight: 850; font-stretch: 120%; line-height: 1.05;
   text-transform: uppercase; letter-spacing: -0.01em; }
 
 /* ---------- services ---------- */
@@ -221,7 +233,7 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .svc:hover { transform: translateY(-4px); }
 .svc:hover::before { opacity: 1; }
 .svc:hover::after { transform: scaleX(1); }
-.svc__name { font-size: 1.35rem; font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em;
+.svc__name { font-size: min(1.35rem, 9vw); font-weight: 820; font-stretch: 114%; text-transform: uppercase; letter-spacing: 0.005em;
   transition: transform 220ms var(--ease-out); }
 .svc:hover .svc__name { transform: translateX(6px); }
 .review blockquote { transition: transform 220ms var(--ease-out); }
@@ -281,17 +293,19 @@ html[lang="es"] .hero__media { bottom: auto; height: 100svh; }
 .foot__top { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 36px; padding-bottom: 48px; }
 .foot__brand img { width: 168px; height: auto; margin-bottom: 16px; }
 .foot__brand p { color: var(--mut); max-width: 30ch; }
-.foot__col { display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+.foot__col { display: flex; flex-direction: column; font-size: 16px; }
+.foot__col a, .foot__col span { padding-block: 10px; }
 .foot__col a { text-decoration: none; font-weight: 650; }
 .foot__col a:hover { color: var(--red); }
 .foot__col span { color: var(--mut); }
-.foot__giant { font-size: clamp(1.5rem, 7.7vw, 12rem); font-weight: 900; font-stretch: 125%;
+.foot__giant { font-size: min(7.7vw, 12rem); font-weight: 900; font-stretch: 125%;
   letter-spacing: 0.005em; line-height: 0.95; text-align: center; white-space: nowrap; color: #1d1d20;
   user-select: none; padding: 6px 8px 0; }
 .foot__base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   border-top: 1px solid var(--line); padding: 18px clamp(20px, 5vw, 56px) 22px;
   color: var(--mut); font-size: 13.5px; }
-.foot__base a { text-decoration: none; font-weight: 700; }
+.foot__base { align-items: center; }
+.foot__base a { text-decoration: none; font-weight: 700; padding-block: 12px; }
 
 /* ---------- mobile action bar ---------- */
 .bar { display: none; }
